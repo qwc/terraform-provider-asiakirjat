@@ -1,6 +1,6 @@
 module git.mmo.to/qwc-open/terraform-provider-asiakirjat
 
-go 1.27.5
+go 1.25.0
 
 require github.com/hashicorp/terraform-plugin-framework v1.19.0
 

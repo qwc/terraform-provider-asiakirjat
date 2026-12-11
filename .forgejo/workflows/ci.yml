@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: docker
+    container:
+      image: golang:1.25-alpine
+    steps:
+      - name: Install deps
+        run: apk add --no-cache git bash curl coreutils
+
+      - uses: actions/checkout@v4
+
+      - name: Vet and unit tests
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+
+      - name: End-to-end against a real Asiakirjat
+        run: |
+          set -eu
+          V=1.13.11
+          curl -sSfL -o /tmp/tofu.tgz \
+            "https://github.com/opentofu/opentofu/releases/download/v${V}/tofu_${V}_linux_amd64.tar.gz"
+          tar -xzf /tmp/tofu.tgz -C /usr/local/bin tofu
+          git clone --depth 1 https://git.mmo.to/qwc-open/asiakirjat.git /tmp/asiakirjat
+          (cd /tmp/asiakirjat && CGO_ENABLED=0 go build -mod=vendor -o /tmp/asiakirjat-bin .)
+          ASIAKIRJAT_BIN=/tmp/asiakirjat-bin test/e2e.sh
