@@ -7,6 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -83,21 +84,18 @@ func importID(raw string, lookup func(string) (int64, error)) (int64, error) {
 	return lookup(raw)
 }
 
-// managedByPlan plans managed_by as the provider's value, so an object
+// planManagedBy plans managed_by as the provider's value, so an object
 // handed back in the web UI shows as drift and is marked again on apply.
-type managedByPlan struct{ c *configured }
-
-func (m managedByPlan) Description(context.Context) string {
-	return "Set to the provider's managed_by."
-}
-
-func (m managedByPlan) MarkdownDescription(ctx context.Context) string { return m.Description(ctx) }
-
-func (m managedByPlan) PlanModifyString(_ context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
-	if req.Plan.Raw.IsNull() || m.c.data == nil {
+//
+// It is a resource-level ModifyPlan rather than an attribute plan modifier
+// because only the resource instance is configured: the framework builds
+// schemas from a separate instance, so a modifier holding a pointer to it
+// would never see the provider's settings.
+func (c *configured) planManagedBy(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.Plan.Raw.IsNull() || c.data == nil {
 		return // destroying, or the provider is not configured yet
 	}
-	resp.PlanValue = types.StringValue(m.c.data.managedBy)
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("managed_by"), c.data.managedBy)...)
 }
 
 // constantPlan plans a computed string as a fixed value.

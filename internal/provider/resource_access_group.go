@@ -161,11 +161,14 @@ func (r *accessGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 				Optional:    true, Computed: true, Default: booldefault.StaticBool(false),
 			},
 			"managed_by": schema.StringAttribute{
-				Computed:      true,
-				PlanModifiers: []planmodifier.String{managedByPlan{&r.configured}},
+				Computed: true,
 			},
 		},
 	}
+}
+
+func (r *accessGroupResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.planManagedBy(ctx, req, resp)
 }
 
 func (r *accessGroupResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

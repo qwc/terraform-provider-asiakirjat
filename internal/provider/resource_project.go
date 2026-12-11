@@ -123,8 +123,7 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Optional:    true, Computed: true, Default: booldefault.StaticBool(false),
 			},
 			"managed_by": schema.StringAttribute{
-				Computed:      true,
-				PlanModifiers: []planmodifier.String{managedByPlan{&r.configured}},
+				Computed: true,
 			},
 			"version_count": schema.Int64Attribute{
 				Description: "How many versions it holds. Changes as CI uploads.",
@@ -132,6 +131,10 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 		},
 	}
+}
+
+func (r *projectResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.planManagedBy(ctx, req, resp)
 }
 
 func (r *projectResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

@@ -83,12 +83,15 @@ func (r *orgResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				Validators:  []validator.String{notEmpty{}},
 			},
 			"managed_by": schema.StringAttribute{
-				Description:   "What the web UI shows as managing it; the provider's managed_by.",
-				Computed:      true,
-				PlanModifiers: []planmodifier.String{managedByPlan{&r.configured}},
+				Description: "What the web UI shows as managing it; the provider's managed_by.",
+				Computed:    true,
 			},
 		},
 	}
+}
+
+func (r *orgResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.planManagedBy(ctx, req, resp)
 }
 
 func (r *orgResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
