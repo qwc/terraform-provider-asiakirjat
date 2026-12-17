@@ -180,6 +180,25 @@ grep -q "Grant needs one scope" "$work/validate.txt" || fail "no scope error"
 grep -q "Unknown role" "$work/validate.txt" || fail "no role error"
 cp "$work/main.tf.good" "$work/tf/main.tf"
 
+step "destroy refuses a project with versions unless force_destroy"
+# Upload a version as the initial admin through the web form: the management
+# token has only the manage scope and cannot upload.
+jar="$work/cookies"
+curl -fsS -c "$jar" -o /dev/null -d 'username=admin&password=e2e-admin-password!' "$url/login"
+csrf=$(curl -fsS -b "$jar" "$url/project/manual/upload" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' | head -1)
+[ -n "$csrf" ] || fail "setup: no CSRF token on the upload page"
+mkdir -p "$work/site" && echo '<h1>Manual</h1>' > "$work/site/index.html"
+tar -czf "$work/site.tar.gz" -C "$work/site" index.html
+curl -fsS -b "$jar" -o /dev/null -F "csrf_token=$csrf" -F version=v1.0.0 -F "archive=@$work/site.tar.gz" "$url/project/manual/upload"
+api "$url/api/manage/projects?slug=manual" | grep -q '"version_count":1' || fail "setup: upload did not land"
+# -target keeps the rest of the config (and its import blocks) intact.
+set +e; tf destroy -target=asiakirjat_project.handbook -auto-approve -input=false -no-color >"$work/destroy.txt" 2>&1; code=$?; set -e
+[ "$code" != 0 ] || fail "destroy removed a project that holds versions"
+grep -q "force_destroy = true" "$work/destroy.txt" || { cat "$work/destroy.txt"; fail "no force_destroy hint"; }
+api "$url/api/manage/projects?slug=manual" | grep -q '"version_count":1' || fail "the refused destroy lost the project"
+sed -i 's/  version_keep_pattern = /  force_destroy = true\n  version_keep_pattern = /' "$work/tf/main.tf"
+tf apply -auto-approve -input=false -no-color >"$work/apply.txt" || { cat "$work/apply.txt"; fail "apply force_destroy"; }
+
 step "destroy"
 tf destroy -auto-approve -input=false -no-color >"$work/destroy.txt" || { cat "$work/destroy.txt"; fail "destroy"; }
 [ "$(api "$url/api/manage/projects")" = "[]" ] || fail "projects left after destroy"
