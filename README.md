@@ -132,3 +132,7 @@ provider_installation {
 Use the full source address `registry.terraform.io/qwc-open/asiakirjat` in
 `required_providers`. OpenTofu otherwise looks for `qwc-open/asiakirjat` in
 its own registry and the override does not match.
+
+## License
+
+[Mozilla Public License 2.0](LICENSE).
