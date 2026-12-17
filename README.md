@@ -56,7 +56,7 @@ Data sources `asiakirjat_org`, `asiakirjat_project` (by `slug`) and
 `asiakirjat_access_group` (by `name`) look up existing objects, e.g. a group
 declared in `config.yaml`.
 
-See [examples/main.tf](examples/main.tf).
+See [examples/complete/main.tf](examples/complete/main.tf) for a whole configuration, and [docs/](docs/index.md) for the reference the registry shows, generated with `go generate ./...`.
 
 ## Importing what exists
 

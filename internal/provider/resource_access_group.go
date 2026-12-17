@@ -161,7 +161,8 @@ func (r *accessGroupResource) Schema(_ context.Context, _ resource.SchemaRequest
 				Optional:    true, Computed: true, Default: booldefault.StaticBool(false),
 			},
 			"managed_by": schema.StringAttribute{
-				Computed: true,
+				Description: "What the web UI shows as managing it; the provider's managed_by.",
+				Computed:    true,
 			},
 		},
 	}
