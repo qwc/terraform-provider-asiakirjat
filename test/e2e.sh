@@ -9,7 +9,8 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 : "${ASIAKIRJAT_BIN:?set ASIAKIRJAT_BIN to an asiakirjat binary}"
-TF_BIN=${TF_BIN:-$(command -v tofu || command -v terraform)}
+TF_BIN=${TF_BIN:-$(command -v tofu || command -v terraform || true)}
+[ -n "$TF_BIN" ] || { echo "FAIL: neither tofu nor terraform on PATH; set TF_BIN" >&2; exit 1; }
 port=${E2E_PORT:-18090}
 
 work=$(mktemp -d)
