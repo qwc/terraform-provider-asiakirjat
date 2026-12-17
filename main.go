@@ -3,6 +3,9 @@
 // management API.
 package main
 
+// Registry docs in docs/, from the schema, examples/ and templates/.
+//go:generate go tool tfplugindocs generate --provider-name asiakirjat
+
 import (
 	"context"
 	"flag"
