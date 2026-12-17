@@ -101,7 +101,7 @@ ECC keys), stored without a passphrase in the repository secret
 ```sh
 gpg --batch --passphrase '' --quick-gen-key \
   "terraform-provider-asiakirjat releases" rsa4096 sign never
-gpg --armor --export-secret-keys <fingerprint>   # -> secret GPG_PRIVATE_KEY
+gpg --armor --export-secret-keys <fingerprint>   # -> secret GPG_PRIVATE_KEY (not --export-secret-subkeys)
 gpg --armor --export <fingerprint>               # -> public key, for the registry
 ```
 
