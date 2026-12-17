@@ -87,6 +87,28 @@ the web UI is taken over by Terraform at that point.
 - **Users must exist** before a grant can name them. LDAP and OAuth2 users
   exist once they have signed in. Granting to a group avoids the problem.
 
+## Releases
+
+Pushing a `v*` tag runs `.forgejo/workflows/release.yml`: GoReleaser builds
+zips for Linux, macOS, Windows and FreeBSD (amd64, arm64), writes
+`SHA256SUMS`, signs it, and publishes a Forgejo release with the registry
+manifest. A tag with a suffix (`v0.1.0-rc1`) becomes a pre-release.
+
+The signing key is a dedicated RSA key (the Terraform registry does not take
+ECC keys), stored without a passphrase in the repository secret
+`GPG_PRIVATE_KEY`:
+
+```sh
+gpg --batch --passphrase '' --quick-gen-key \
+  "terraform-provider-asiakirjat releases" rsa4096 sign never
+gpg --armor --export-secret-keys <fingerprint>   # -> secret GPG_PRIVATE_KEY
+gpg --armor --export <fingerprint>               # -> public key, for the registry
+```
+
+To try a release without the registry, unpack its zip for your platform into a
+filesystem mirror, e.g.
+`~/.terraform.d/plugins/registry.terraform.io/qwc-open/asiakirjat/0.1.0/linux_amd64/`.
+
 ## Development
 
 ```sh

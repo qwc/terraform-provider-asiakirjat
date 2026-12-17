@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  release:
+    runs-on: docker
+    container:
+      image: golang:1.25-alpine
+    steps:
+      - name: Install deps
+        run: apk add --no-cache git nodejs curl gnupg
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Unit tests
+        run: go test -count=1 ./...
+
+      # GPG_PRIVATE_KEY: the armored secret key of the dedicated release
+      # key, without a passphrase (it lives in the secret store either way).
+      - name: Import signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          set -eu
+          [ -n "$GPG_PRIVATE_KEY" ] || { echo "GPG_PRIVATE_KEY is not set"; exit 1; }
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          fpr=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ { print $10; exit }')
+          echo "Signing with $fpr"
+          echo "GPG_FINGERPRINT=$fpr" >> "$GITHUB_ENV"
+
+      - name: GoReleaser
+        env:
+          GITEA_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          V=2.20.6
+          curl -sSfL -o /tmp/goreleaser.tgz \
+            "https://github.com/goreleaser/goreleaser/releases/download/v${V}/goreleaser_Linux_x86_64.tar.gz"
+          tar -xzf /tmp/goreleaser.tgz -C /usr/local/bin goreleaser
+          goreleaser release --clean
