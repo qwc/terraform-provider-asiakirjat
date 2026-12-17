@@ -25,7 +25,7 @@ func main() {
 	flag.Parse()
 
 	err := providerserver.Serve(context.Background(), provider.New(version), providerserver.ServeOpts{
-		Address: "registry.terraform.io/qwc-open/asiakirjat",
+		Address: "registry.terraform.io/qwc/asiakirjat",
 		Debug:   debug,
 	})
 	if err != nil {

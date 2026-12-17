@@ -107,7 +107,7 @@ gpg --armor --export <fingerprint>               # -> public key, for the regist
 
 To try a release without the registry, unpack its zip for your platform into a
 filesystem mirror, e.g.
-`~/.terraform.d/plugins/registry.terraform.io/qwc-open/asiakirjat/0.1.0/linux_amd64/`.
+`~/.terraform.d/plugins/registry.terraform.io/qwc/asiakirjat/0.1.0/linux_amd64/`.
 
 ## Development
 
@@ -124,13 +124,13 @@ To try a local build, point a CLI config at it:
 ```hcl
 # ~/.tofurc or ~/.terraformrc
 provider_installation {
-  dev_overrides { "registry.terraform.io/qwc-open/asiakirjat" = "/path/to/dir/with/binary" }
+  dev_overrides { "registry.terraform.io/qwc/asiakirjat" = "/path/to/dir/with/binary" }
   direct {}
 }
 ```
 
-Use the full source address `registry.terraform.io/qwc-open/asiakirjat` in
-`required_providers`. OpenTofu otherwise looks for `qwc-open/asiakirjat` in
+Use the full source address `registry.terraform.io/qwc/asiakirjat` in
+`required_providers`. OpenTofu otherwise looks for `qwc/asiakirjat` in
 its own registry and the override does not match.
 
 ## License
