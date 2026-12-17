@@ -22,6 +22,12 @@ jobs:
           go vet ./...
           go test -count=1 ./...
 
+      - name: Docs are up to date
+        run: |
+          go generate ./...
+          git add -N docs
+          git diff --exit-code docs || { echo "docs/ is stale: run go generate ./... and commit it"; exit 1; }
+
       - name: End-to-end against a real Asiakirjat
         run: |
           set -eu

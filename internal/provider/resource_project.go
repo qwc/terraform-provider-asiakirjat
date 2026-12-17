@@ -123,7 +123,8 @@ func (r *projectResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Optional:    true, Computed: true, Default: booldefault.StaticBool(false),
 			},
 			"managed_by": schema.StringAttribute{
-				Computed: true,
+				Description: "What the web UI shows as managing it; the provider's managed_by.",
+				Computed:    true,
 			},
 			"version_count": schema.Int64Attribute{
 				Description: "How many versions it holds. Changes as CI uploads.",
