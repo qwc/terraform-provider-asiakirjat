@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     asiakirjat = {
-      source = "qwc-open/asiakirjat"
+      source = "qwc/asiakirjat"
     }
   }
 }

@@ -28,7 +28,7 @@ step "build provider"
 go -C "$root" build -o "$work/bin/terraform-provider-asiakirjat" .
 cat > "$work/tfrc" <<RC
 provider_installation {
-  dev_overrides { "registry.terraform.io/qwc-open/asiakirjat" = "$work/bin" }
+  dev_overrides { "registry.terraform.io/qwc/asiakirjat" = "$work/bin" }
   direct {}
 }
 RC
@@ -58,7 +58,7 @@ config() { mkdir -p "$work/tf"; cat > "$work/tf/main.tf"; }
 step "create"
 config <<'TF'
 terraform {
-  required_providers { asiakirjat = { source = "registry.terraform.io/qwc-open/asiakirjat" } }
+  required_providers { asiakirjat = { source = "registry.terraform.io/qwc/asiakirjat" } }
 }
 provider "asiakirjat" {}
 
