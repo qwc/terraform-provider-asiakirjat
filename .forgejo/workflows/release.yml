@@ -11,7 +11,7 @@ jobs:
       image: golang:1.25-alpine
     steps:
       - name: Install deps
-        run: apk add --no-cache git nodejs curl gnupg
+        run: apk add --no-cache git nodejs curl gnupg jq
 
       - uses: actions/checkout@v4
         with:
@@ -53,3 +53,41 @@ jobs:
             "https://github.com/goreleaser/goreleaser/releases/download/v${V}/goreleaser_Linux_x86_64.tar.gz"
           tar -xzf /tmp/goreleaser.tgz -C /usr/local/bin goreleaser
           goreleaser release --clean --parallelism 1
+
+      # The same signed artifacts, on the GitHub mirror, where the public
+      # registry picks them up. Skipped until GH_RELEASE_TOKEN is set: a
+      # fine-grained token with Contents read/write on the mirror.
+      - name: Publish to GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          GH_REPO: qwc/terraform-provider-asiakirjat
+        run: |
+          set -eu
+          if [ -z "$GH_TOKEN" ]; then echo "GH_RELEASE_TOKEN is not set; not publishing to GitHub"; exit 0; fi
+          tag=${GITHUB_REF#refs/tags/}; ver=${tag#v}; p=terraform-provider-asiakirjat_$ver
+          api=https://api.github.com/repos/$GH_REPO
+          auth="Authorization: Bearer $GH_TOKEN"
+
+          # The Forgejo push mirror brings the tag over; give it 10 minutes.
+          i=0
+          until curl -fsS -o /dev/null -H "$auth" "$api/git/ref/tags/$tag"; do
+            i=$((i + 1))
+            [ "$i" -lt 60 ] || { echo "$tag never reached $GH_REPO: is the push mirror set up?"; exit 1; }
+            sleep 10
+          done
+          if curl -fsS -o /dev/null -H "$auth" "$api/releases/tags/$tag"; then
+            echo "$GH_REPO already has a release for $tag; delete it there to publish again"; exit 1
+          fi
+
+          pre=false; case "$ver" in *-*) pre=true ;; esac
+          body="Mirror of https://git.mmo.to/qwc-open/terraform-provider-asiakirjat/releases/tag/$tag"
+          id=$(jq -n --arg t "$tag" --arg b "$body" --argjson pre "$pre" \
+                 '{tag_name: $t, name: $t, body: $b, prerelease: $pre}' |
+               curl -fsS -H "$auth" -X POST "$api/releases" --data-binary @- | jq -r .id)
+
+          cp terraform-registry-manifest.json "dist/${p}_manifest.json"
+          for f in dist/"${p}"_*.zip "dist/${p}_SHA256SUMS" "dist/${p}_SHA256SUMS.sig" "dist/${p}_manifest.json"; do
+            echo "uploading ${f#dist/}"
+            curl -fsS -o /dev/null -H "$auth" -H "Content-Type: application/octet-stream" \
+              --data-binary "@$f" "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=${f#dist/}"
+          done

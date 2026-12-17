@@ -105,6 +105,13 @@ gpg --armor --export-secret-keys <fingerprint>   # -> secret GPG_PRIVATE_KEY (no
 gpg --armor --export <fingerprint>               # -> public key, for the registry
 ```
 
+**GitHub and the public registry.** `github.com/qwc/terraform-provider-asiakirjat`
+is a push mirror of this repository. With the secret `GH_RELEASE_TOKEN` set
+(a fine-grained GitHub token with Contents read/write on the mirror), the
+release job waits for the mirror to carry the tag over and then publishes the
+same signed files as a GitHub release, which the Terraform registry picks up.
+Without the secret that step does nothing.
+
 To try a release without the registry, unpack its zip for your platform into a
 filesystem mirror, e.g.
 `~/.terraform.d/plugins/registry.terraform.io/qwc/asiakirjat/0.1.0/linux_amd64/`.
